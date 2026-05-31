@@ -5481,13 +5481,12 @@ fn parse_afinfo(data: &[u8], endian: Endianness, tags: &mut HashMap<u16, MakerNo
                 parse_afstatus19(data, endian, tags);
             }
         }
-        3 => {
+        3
             // AFStatus79: 79-point AF (95 int16s values)
             // Offset 0x7d contains array of 95 int16s
-            if data.len() >= 0x7d + (95 * 2) {
+            if data.len() >= 0x7d + (95 * 2) => {
                 parse_afstatus79(data, endian, tags);
             }
-        }
         _ => {}
     }
 }

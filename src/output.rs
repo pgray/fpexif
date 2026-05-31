@@ -955,21 +955,9 @@ fn format_gps_timestamp(time: &[(u32, u32)]) -> String {
         return String::new();
     }
 
-    let h = if time[0].1 != 0 {
-        time[0].0 / time[0].1
-    } else {
-        0
-    };
-    let m = if time[1].1 != 0 {
-        time[1].0 / time[1].1
-    } else {
-        0
-    };
-    let s = if time[2].1 != 0 {
-        time[2].0 / time[2].1
-    } else {
-        0
-    };
+    let h = time[0].0.checked_div(time[0].1).unwrap_or(0);
+    let m = time[1].0.checked_div(time[1].1).unwrap_or(0);
+    let s = time[2].0.checked_div(time[2].1).unwrap_or(0);
 
     format!("{:02}:{:02}:{:02}", h, m, s)
 }

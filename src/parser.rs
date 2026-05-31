@@ -1247,8 +1247,7 @@ fn decrypt_sr2(data: &mut [u8], key: u32) {
     //              $data[$j] ^= $pad[$i & 0x7f] = $pad[($i+1) & 0x7f] ^ $pad[($i+65) & 0x7f];
     //           }
     let words = data.len() / 4;
-    let mut i = 0x7f_usize;
-    for j in 0..words {
+    for (i, j) in (0x7f_usize..).zip(0..words) {
         let offset = j * 4;
         let chunk = u32::from_be_bytes([
             data[offset],
@@ -1265,7 +1264,6 @@ fn decrypt_sr2(data: &mut [u8], key: u32) {
         data[offset + 1] = bytes[1];
         data[offset + 2] = bytes[2];
         data[offset + 3] = bytes[3];
-        i += 1;
     }
 }
 

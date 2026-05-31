@@ -525,12 +525,11 @@ impl<R: Read + Seek> CiffParser<R> {
             TAG_SHOT_INFO => {
                 self.parse_shot_info(data, metadata);
             }
-            TAG_BASE_ISO => {
+            TAG_BASE_ISO
                 // TAG_BASE_ISO contains the actual ISO used (32-bit value)
-                if data.len() >= 4 {
+                if data.len() >= 4 => {
                     metadata.direct_iso = Some(LittleEndian::read_u32(&data[0..4]));
                 }
-            }
             _ => {
                 // Unknown tag, skip
             }
