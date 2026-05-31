@@ -428,13 +428,12 @@ fn parse_phaseone_value(
                 | PHASEONE_EXPOSURE_COMPENSATION
                 | PHASEONE_FOCAL_LENGTH
                 | PHASEONE_MAX_APERTURE_VALUE
-                | PHASEONE_MIN_APERTURE_VALUE => {
+                | PHASEONE_MIN_APERTURE_VALUE
                     // Single float value
-                    if values.len() == 1 {
+                    if values.len() == 1 => {
                         let f_val = f32::from_bits(values[0] as u32);
                         return Some(ExifValue::Ascii(f_val.to_string()));
                     }
-                }
                 _ => {}
             }
 

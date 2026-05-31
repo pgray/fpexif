@@ -436,9 +436,9 @@ fn parse_raf_directory(buffer: &[u8]) -> RafMetadata {
                     metadata.insert("WB_GRGBLevelsTungsten", formatted);
                 }
             }
-            0x2ff0 => {
+            0x2ff0
                 // WB_GRGBLevels (base) - also compute RedBalance and BlueBalance
-                if len >= 8 {
+                if len >= 8 => {
                     let formatted = format_wb_grgb_levels(value_data);
                     metadata.insert("WB_GRGBLevels", formatted);
 
@@ -454,7 +454,6 @@ fn parse_raf_directory(buffer: &[u8]) -> RafMetadata {
                         metadata.insert("BlueBalance", format_float_6places(blue_balance));
                     }
                 }
-            }
             _ => {}
         }
     }
@@ -709,9 +708,9 @@ fn parse_fuji_ifd(data: &[u8]) -> Option<RafMetadata> {
                                     metadata.insert("ChromaticAberrationParams", vals.join(" "));
                                 }
                             }
-                            0xf010 => {
+                            0xf010
                                 // VignettingParams (SRATIONAL array)
-                                if sdtype == 10 && svalue_offset + scount * 8 <= data.len() {
+                                if sdtype == 10 && svalue_offset + scount * 8 <= data.len() => {
                                     let vals: Vec<String> = (0..scount)
                                         .map(|k| {
                                             let offset = svalue_offset + k * 8;
@@ -727,7 +726,6 @@ fn parse_fuji_ifd(data: &[u8]) -> Option<RafMetadata> {
                                         .collect();
                                     metadata.insert("VignettingParams", vals.join(" "));
                                 }
-                            }
                             _ => {}
                         }
                     }

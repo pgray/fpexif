@@ -180,8 +180,12 @@ impl ExifData {
 
     /// Get a tag value by its name
     pub fn get_tag_by_name(&self, name: &str) -> Option<&data_types::ExifValue> {
-        // Look up the tag ID from name and then get the value
-        tags::get_tag_id_by_name(name).and_then(|id| self.tags.get(&id))
+        // Resolve the name to a numeric ID, then search all IFD groups.
+        // A name can map to multiple IFD groups (e.g. DateTimeOriginal exists
+        // in both Main and Exif); the group stored in the reverse map is not
+        // deterministic, so delegate to get_tag_by_id which tries each group.
+        let numeric_id = tags::get_tag_id_by_name(name)?.id;
+        self.get_tag_by_id(numeric_id)
     }
 
     /// Iterate through all tags
@@ -218,5 +222,38 @@ impl Default for ExifParser {
 impl Default for ExifData {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Regression test for GitHub issue #37: get_tag_by_name behaved
+    // non-deterministically for names present in multiple IFD groups, because
+    // the reverse name->ExifTagId map keeps only one group (chosen by the
+    // randomized HashMap iteration order). DateTimeOriginal exists in both the
+    // Main and Exif groups, so whichever group the parser actually stored the
+    // tag under had to match the one the reverse map happened to keep.
+    //
+    // This stores the tag under each ambiguous group in turn and asserts the
+    // name lookup succeeds in both cases. Before the fix exactly one of these
+    // assertions fails on every run (the reverse map keeps exactly one group);
+    // after the fix both pass because get_tag_by_name searches all groups.
+    #[test]
+    fn get_tag_by_name_finds_tag_regardless_of_ifd_group() {
+        for group in [tags::TagGroup::Main, tags::TagGroup::Exif] {
+            let mut exif = ExifData::new();
+            let tag_id = tags::ExifTagId::new(0x9003, group);
+            exif.tags.insert(
+                tag_id,
+                data_types::ExifValue::Ascii("2023:04:15 06:23:04".to_string()),
+            );
+
+            assert!(
+                exif.get_tag_by_name("DateTimeOriginal").is_some(),
+                "DateTimeOriginal stored under {group:?} should be found by name"
+            );
+        }
     }
 }
